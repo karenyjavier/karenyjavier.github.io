@@ -35,8 +35,9 @@ window.INVITACION = {
   textoWhatsApp: false,                   // sin el texto "Toca el botón…" arriba del botón de WhatsApp (2026-12-18)
   vestimenta: {                           // (quitada y restaurada el 2026-12-18)
     titulo: "Formal",
-    detalle: "Te sugerimos vestir en estos colores."
+    detalle: ""          // (2026-12-19: quitado junto con la paleta)
   },
+  paletaVestimenta: false,               // sin las muestras de colores (2026-12-19)
 
   // MESA DE REGALOS. El código QR se genera solo a partir del enlace.
   // LLUVIA DE SOBRES (sustituye a la mesa de regalos en esta invitación)
