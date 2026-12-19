@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6A1F3A">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Panel de invitados · Karen & Javier</title>
+<meta name="claude:search" content="Panel privado para administrar los invitados de una boda: familias, pases, enlaces únicos de invitación, confirmaciones de asistencia, importación desde Excel o CSV y mensajes de WhatsApp. Protegido con clave.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Pinyon+Script&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca"><span id="logo"></span><div><b>Karen &amp; Javier</b><span>Panel de invitados</span></div></div>
+  <div class="barra-acc" id="barraAcc" hidden>
+    <button class="bt fant" id="btAjustes" type="button">Ajustes</button>
+    <button class="bt fant" id="btSalir" type="button">Salir</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="login" id="vLogin">
+    <div class="tarjeta">
+      <span class="pinyon">Bienvenida</span>
+      <h1>Panel privado</h1>
+      <p class="suave">Aquí ves las familias invitadas, sus enlaces y sus confirmaciones. Solo entra quien tenga la clave.</p>
+      <form id="fLogin" autocomplete="on">
+        <label for="clave">Clave del panel</label>
+        <input id="clave" name="clave" type="password" autocomplete="current-password" required minlength="8">
+        <button class="bt" type="submit" id="btEntrar">Entrar</button>
+        <p class="err" id="eLogin" role="alert"></p>
+      </form>
+      <p class="aviso" id="avisoApi" hidden>Todavía no está conectado el servidor. Sigue la guía <b>sistema/GUIA-DEL-SISTEMA.md</b> y pega la dirección en <b>assets/datos-comunes.js</b>.</p>
+    </div>
+  </section>
+
+  <section id="vPanel" hidden>
+    <nav class="eventos" role="tablist" aria-label="Evento">
+      <button role="tab" type="button" data-ev="civil" aria-selected="true">Boda Civil</button>
+      <button role="tab" type="button" data-ev="despedida" aria-selected="false">Despedida Religiosa</button>
+    </nav>
+
+    <div class="cifras" id="cifras"></div>
+
+    <div class="herr">
+      <input type="search" id="buscar" placeholder="Buscar familia o teléfono" aria-label="Buscar">
+      <select id="filtro" aria-label="Filtrar">
+        <option value="">Todas</option>
+        <option value="sinEnviar">Sin enviar</option>
+        <option value="sinResp">Enviadas sin respuesta</option>
+        <option value="si">Confirmaron</option>
+        <option value="no">No asistirán</option>
+        <option value="abiertas">Abrieron la invitación</option>
+      </select>
+      <div class="herr-bt">
+        <button class="bt" id="btAgregar" type="button">+ Agregar familia</button>
+        <button class="bt sec" id="btImportar" type="button">Importar</button>
+        <button class="bt sec" id="btExportar" type="button">Descargar lista</button>
+        <button class="bt fant" id="btRecargar" type="button" aria-label="Actualizar">↻</button>
+      </div>
+    </div>
+
+    <p class="nota" id="nota" hidden></p>
+    <div class="lista" id="lista" aria-live="polite"></div>
+  </section>
+</main>
+
+<!-- Agregar / editar -->
+<dialog id="dEditar">
+  <form method="dialog" id="fEditar" class="dlg">
+    <h2 id="tEditar">Agregar familia</h2>
+    <label for="eFam">Nombre o familia</label>
+    <input id="eFam" maxlength="120" required>
+    <div class="dos">
+      <div><label for="eTel">Teléfono (WhatsApp)</label><input id="eTel" inputmode="tel" placeholder="462 123 4567"></div>
+      <div><label for="ePases">Pases</label><input id="ePases" type="number" min="1" max="20" value="1" required></div>
+    </div>
+    <label for="eEv">Evento</label>
+    <select id="eEv"><option value="civil">Boda Civil</option><option value="despedida">Despedida Religiosa</option></select>
+    <label for="eNotas">Notas (solo para ustedes)</label>
+    <input id="eNotas" maxlength="300">
+    <p class="suave peq">Para un número de otro país escribe la clave con +, por ejemplo +1 720 555 0101. Sin +, se toma como número de México.</p>
+    <p class="err" id="eEditar" role="alert"></p>
+    <div class="dlg-bt">
+      <button class="bt peligro fant" type="button" id="btBorrar" hidden>Eliminar</button>
+      <button class="bt fant" type="button" id="btBorrarResp" hidden>Borrar respuesta</button>
+      <span class="sep"></span>
+      <button class="bt fant" value="cancel" formnovalidate>Cancelar</button>
+      <button class="bt" type="submit" id="btGuardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Importar -->
+<dialog id="dImportar">
+  <div class="dlg">
+    <h2>Importar invitados</h2>
+    <div class="imp-op">
+      <div class="imp-caja">
+        <b>Desde un archivo Excel o CSV</b>
+        <p class="suave peq">Columnas que reconoce: <i>Nombre/Familia</i>, <i>Teléfono/Contacto</i>, <i>Pases</i> y, si quieres, <i>Evento</i>. La primera fila deben ser los títulos.</p>
+        <input type="file" id="archivo" accept=".xlsx,.xls,.csv,text/csv">
+      </div>
+      <div class="imp-caja" id="cajaHojas">
+        <b>Desde tu hoja "Invitados &amp; Mesas"</b>
+        <p class="suave peq">Trae las familias de las pestañas INV. CIVIL e INV. DESAYUNO. Las que ya estén en el panel no se duplican.</p>
+        <button class="bt sec" type="button" id="btHojas">Traer de INV. CIVIL e INV. DESAYUNO</button>
+      </div>
+    </div>
+    <div id="prev" hidden>
+      <div class="dos">
+        <div><label for="iEv">Si el archivo no dice el evento, usar</label><select id="iEv"><option value="civil">Boda Civil</option><option value="despedida">Despedida Religiosa</option></select></div>
+        <div><label class="chk"><input type="checkbox" id="iBonito" checked> Convertir MAYÚSCULAS a Nombre Propio</label></div>
+      </div>
+      <p class="suave peq" id="iResumen"></p>
+      <div class="tabla-prev" id="iTabla"></div>
+    </div>
+    <p class="err" id="eImportar" role="alert"></p>
+    <p class="ok" id="okImportar" role="status"></p>
+    <div class="dlg-bt"><span class="sep"></span><button class="bt fant" type="button" id="btCerrarImp">Cerrar</button><button class="bt" type="button" id="btConfirmarImp" disabled>Importar</button></div>
+  </div>
+</dialog>
+
+<!-- Ajustes -->
+<dialog id="dAjustes">
+  <form method="dialog" class="dlg" id="fAjustes">
+    <h2>Ajustes</h2>
+    <label for="aSitio">Dirección del sitio publicado</label>
+    <input id="aSitio" type="url" placeholder="https://karenyjavier.com">
+    <p class="suave peq">Con ella se arman los enlaces de cada familia. Si cambias de dominio, todos los enlaces se actualizan y los códigos siguen siendo los mismos.</p>
+    <label for="aCierre">Último día para confirmar (opcional)</label>
+    <input id="aCierre" type="date">
+    <label for="aPc">Mensaje de WhatsApp · Boda Civil</label>
+    <textarea id="aPc" rows="7"></textarea>
+    <label for="aPd">Mensaje de WhatsApp · Despedida Religiosa</label>
+    <textarea id="aPd" rows="7"></textarea>
+    <p class="suave peq">Puedes usar {familia}, {pases}, {lugares} y {enlace}. *texto* sale en negritas en WhatsApp.</p>
+    <details><summary>Cambiar la clave del panel</summary>
+      <div class="dos"><div><label for="aClave1">Clave actual</label><input id="aClave1" type="password" autocomplete="current-password"></div>
+      <div><label for="aClave2">Clave nueva (mín. 8)</label><input id="aClave2" type="password" autocomplete="new-password"></div></div>
+    </details>
+    <p class="err" id="eAjustes" role="alert"></p>
+    <div class="dlg-bt"><span class="sep"></span><button class="bt fant" value="cancel" formnovalidate>Cancelar</button><button class="bt" type="submit" id="btGuardarAj">Guardar</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/datos-comunes.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

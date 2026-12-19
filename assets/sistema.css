@@ -1,0 +1,13 @@
+/* Pantalla de espera y estados de la confirmación conectada al sistema */
+.espera{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--sobreBg,#FBF6EE);color:var(--sobreInk,#6A1F3A);text-align:center;padding:24px}
+.espera-logo{width:150px;height:auto;color:var(--sobreAcc,#B8925A)}
+.espera p{font:italic 400 18px/1.4 "Bodoni Moda",Georgia,serif;margin:22px 0 0;opacity:.85;animation:esperaLatido 1.6s ease-in-out infinite}
+@keyframes esperaLatido{0%,100%{opacity:.45}50%{opacity:1}}
+.rsvp input[readonly]{background:transparent;border-style:dashed;color:inherit}
+.rsvp .resumen{text-align:center;padding:6px 0}
+.rsvp .resumen h3{font-size:24px;margin:4px 0 6px}
+.rsvp .resumen p{margin:.3em 0}
+.rsvp .resumen .cifra{font-family:"Bodoni Moda",serif;font-size:42px;line-height:1;color:var(--orn)}
+.rsvp .liga{background:none;border:0;color:var(--orn);font:700 14px Lato,sans-serif;text-decoration:underline;cursor:pointer;margin-top:12px;padding:8px}
+.rsvp .nota-sis{text-align:center;margin:6px 0}
+@media (prefers-reduced-motion:reduce){.espera p{animation:none;opacity:1}}

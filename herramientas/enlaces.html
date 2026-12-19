@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generador de enlaces K&amp;J</title>
+<meta name="claude:search" content="Herramienta para crear enlaces personalizados de una invitación digital, con el nombre de cada familia y su número de pases, y el mensaje listo para enviar por WhatsApp. Funciona de uno en uno o en lote pegando una lista, y no guarda ningún dato.">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF6EE,#1C0C13);--ink:light-dark(#2B1A1F,#F6EADF);--soft:light-dark(#6B5A5E,#C9B6AE);--card:light-dark(#FFFFFF,#29141E);--line:light-dark(#E8DCCD,#4A2A36);--wine:light-dark(#6A1F3A,#F0A599)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:400;margin:0 0 6px;line-height:1.1}
+h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px;margin-top:6px}
+p{max-width:70ch;margin:.4em 0}.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 6px}
+input,select,textarea{width:100%;font:16px Lato,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px}
+button,.b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:99px;border:0;background:#6A1F3A;color:#FBF1E6;font:700 15px Lato,sans-serif;cursor:pointer;text-decoration:none;margin:12px 8px 0 0}
+.b.lin{background:transparent;color:var(--wine);border:1.5px solid var(--wine)}
+.out{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+td.u{overflow-wrap:anywhere;max-width:420px}
+.ok{color:#3C7A4A;font-weight:700;font-size:14px;margin-left:6px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Generador de enlaces personalizados</h1>
+<p class="soft">Crea el enlace de cada familia con su nombre y sus pases, y el mensaje listo para WhatsApp. Todo se calcula en tu navegador: esta página no guarda nombres ni teléfonos.</p>
+
+<div class="card">
+  <h2>1. Dirección de la invitación</h2>
+  <div class="row">
+    <div><label for="ev">Invitación</label><select id="ev"><option value="despedida">Despedida Religiosa</option><option value="civil">Boda Civil</option></select></div>
+    <div><label for="base">Dirección del sitio publicado</label><input id="base" placeholder="https://karen-y-javier.netlify.app"></div>
+  </div>
+  <p class="soft" style="font-size:14px">La dirección final se pone cuando el sitio esté publicado. Mientras tanto, los enlaces salen con un marcador.</p>
+  <label for="plantilla">Mensaje de WhatsApp (usa {nombre} y {enlace})</label>
+  <textarea id="plantilla"></textarea>
+</div>
+
+<div class="card">
+  <h2>2. Una familia</h2>
+  <div class="row">
+    <div><label for="nom">Nombre o familia</label><input id="nom" maxlength="80"></div>
+    <div><label for="pas">Pases</label><input id="pas" type="number" min="1" max="20" inputmode="numeric"></div>
+  </div>
+  <div class="out" id="uno" aria-live="polite">Escribe un nombre para ver el enlace y el mensaje.</div>
+  <button type="button" id="copUno">Copiar mensaje</button><a class="b lin" id="wa" href="#" target="_blank" rel="noopener">Abrir en WhatsApp</a><span class="ok" id="okUno"></span>
+</div>
+
+<div class="card">
+  <h2>3. Varias familias a la vez</h2>
+  <p class="soft">Copia desde la hoja de invitados dos columnas, nombre y pases, y pégalas aquí. Va una familia por renglón, por ejemplo: <code>Familia López Ruiz	4</code></p>
+  <textarea id="lote" placeholder="Familia López Ruiz	4&#10;Ana y Pedro	2"></textarea>
+  <button type="button" id="genLote">Generar enlaces</button><button type="button" class="b lin" id="copLote">Copiar columna de enlaces</button><span class="ok" id="okLote"></span>
+  <div class="scroll"><table id="tabla"><thead><tr><th>Nombre</th><th>Pases</th><th>Enlace</th></tr></thead><tbody></tbody></table></div>
+  <p class="soft" style="font-size:14px">La columna de enlaces se pega en la hoja "Invitados &amp; Mesas", en la columna "Enlace personalizado", en el mismo orden.</p>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MSG={despedida:"Hola {nombre}, con mucho cariño te compartimos la invitación a la Despedida Religiosa de Karen y Javier. Ábrela aquí: {enlace}",
+ civil:"Hola {nombre}, Karen y Javier se casan y nos encantaría que nos acompañes. Aquí está tu invitación: {enlace}"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tocado=false;
+function base(){let b=$('base').value.trim().replace(/\/+$/,'');return (b||'https://DIRECCION-PENDIENTE')+'/'+$('ev').value+'/'}
+function enlace(n,p){const q=new URLSearchParams();q.set('para',n);const k=parseInt(p,10);if(k>=1&&k<=20)q.set('pases',k);return base()+'?'+q.toString().replace(/\+/g,'%20')}
+function mensaje(n,u){return $('plantilla').value.split('{nombre}').join(n).split('{enlace}').join(u)}
+function uno(){const n=$('nom').value.trim();if(!n){$('uno').textContent='Escribe un nombre para ver el enlace y el mensaje.';$('wa').href='#';return}
+ const m=mensaje(n,enlace(n,$('pas').value));$('uno').textContent=m;$('wa').href='https://wa.me/?text='+encodeURIComponent(m)}
+function copiar(t,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$(ok).textContent='Copiado';setTimeout(()=>$(ok).textContent='',1800)}).catch(()=>{$(ok).textContent='No se pudo copiar: selecciona el texto y cópialo'})}
+let filas=[];
+function lote(){filas=$('lote').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\t|;|,(?=\s*\d+\s*$)/);const n=(p[0]||'').trim(),k=(p[1]||'').trim();return{n,k,u:enlace(n,k)}}).filter(f=>f.n);
+ document.querySelector('#tabla tbody').innerHTML=filas.map(f=>`<tr><td>${esc(f.n)}</td><td>${esc(f.k)}</td><td class="u">${esc(f.u)}</td></tr>`).join('')||'<tr><td colspan="3">Sin renglones todavía.</td></tr>'}
+$('ev').addEventListener('change',()=>{if(!tocado)$('plantilla').value=MSG[$('ev').value];uno();if(filas.length)lote()});
+$('plantilla').addEventListener('input',()=>{tocado=true;uno()});
+['base','nom','pas'].forEach(i=>$(i).addEventListener('input',()=>{uno();if(filas.length)lote()}));
+$('copUno').addEventListener('click',()=>{if($('nom').value.trim())copiar($('uno').textContent,'okUno')});
+$('genLote').addEventListener('click',lote);
+$('copLote').addEventListener('click',()=>{if(filas.length)copiar(filas.map(f=>f.u).join('\n'),'okLote')});
+$('plantilla').value=MSG.despedida;lote();
+}
+</script>
+</body>
+</html>
