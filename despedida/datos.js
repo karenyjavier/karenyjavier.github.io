@@ -21,7 +21,7 @@ window.INVITACION = {
   horaFin: "15:00",
 
   // Texto de invitación (puedes reescribirlo libremente)
-  mensaje: "Con alegría en el corazón, queremos compartir contigo una mañana de oración, música y bendiciones antes de nuestra boda.",
+  mensaje: "Con alegría en el corazón, queremos compartir contigo una mañana de celebración, música y bendiciones antes de nuestra boda.",
 
   // Programa (tomado del itinerario oficial)
   // Iconos disponibles: puerta, jarro, bendicion, anillos, cena, baile, elote, brindis, flor
